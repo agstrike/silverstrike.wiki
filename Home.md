@@ -1,3 +1,3 @@
 Welcome to the silverstrike wiki!
 
-[[Setup Instructions|setup]]
+[[Setup Instructions|Setup instructions]]
