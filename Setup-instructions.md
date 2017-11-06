@@ -109,6 +109,7 @@ python demo/manage createsuperuser
 ```
 
 ## Heroku deployment
+[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/agstrike/silverstrike/tree/heroku)
 
 You can use the button above to quickly create an instance with SilverStrike installed.
 You will still need to do a couple of steps to be able to use it.
