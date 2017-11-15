@@ -21,9 +21,8 @@ In this page you can find documentation on how the data is structured and what t
 ## Recurring Transaction
 | Attribute | Type | Notes |
 | --------- | ---- | ----- |
-| title | 64 chars | The name of the account |
-| amount_type | DecimalField |  |
-| active | boolean | whether or not the account is shown in forms, etc. |
+| title | 64 chars | Title of the transaction |
+| amount | DecimalField |  |
 | date | date | the date of the next time the transaction is due |
 | src | [Account](#account) | |
 | dst | [Account](#account) | |
@@ -35,9 +34,7 @@ In this page you can find documentation on how the data is structured and what t
 ## Transaction
 | Attribute | Type | Notes |
 | --------- | ---- | ----- |
-| title | 64 chars | The name of the account |
-| amount_type | DecimalField |  |
-| active | boolean | whether or not the account is shown in forms, etc. |
+| title | 64 chars | Title of the transaction |
 | date | date | the date when the transaction happened |
 | recurrence | [Recurring Transaction](#recurring-transaction) | `NULL` if the transaction is not associated with a recurring transaction |
 | transaction_type | [Transaction Type](#transaction-type) | |
@@ -47,12 +44,9 @@ In this page you can find documentation on how the data is structured and what t
 ## Split
 | Attribute | Type | Notes |
 | --------- | ---- | ----- |
-| title | 64 chars | The name of the account |
+| title | 64 chars | Title of the split, if the transaction is a simple transaction, it should match the title of the transaction |
 | amount_type | DecimalField |  |
-| active | boolean | whether or not the account is shown in forms, etc. |
-| date | date | the date of the next time the transaction is due |
+| date | date | date the transaction was registered in the source account |
 | src | [Account](#account) | |
 | dst | [Account](#account) | |
-| recurrence | Integer | |
-| transaction_type | [Transaction Type](#transaction-type) | |
 | category | [Category](#category) | |
