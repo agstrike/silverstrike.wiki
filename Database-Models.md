@@ -45,7 +45,7 @@ In this page you can find documentation on how the data is structured and what t
 | Attribute | Type | Notes |
 | --------- | ---- | ----- |
 | title | 64 chars | Title of the split, if the transaction is a simple transaction, it should match the title of the transaction |
-| amount_type | DecimalField |  |
+| amount | DecimalField | the change according to the src account. A positive amount is a deposit into the account, a negative is a withdrawal from the account  |
 | date | date | date the transaction was registered in the source account |
 | src | [Account](#account) | |
 | dst | [Account](#account) | |
