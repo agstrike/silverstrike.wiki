@@ -1,50 +1,17 @@
-# Setup instructions
+# Setup Instructions for Production
 
-
-## Development setup
-
-You should start by cloning the repository. We will assume you're cloning to `~/dev/silverstrike`.
-
-The first step is to setup a virtual environement and install the required dependencies:
-
-```
-cd ~/dev/silverstrike/demo
-python3 -m venv env
-pip install Django django-widget-tweaks python-dateutil django-allauth
-```
-
-Before running SilverStrike you will need to setup a database and the first user account:
-
-```
-cd ~/dev/silverstrike/demo
-source env/bin/activate
-python manage migrate
-python manage createsuperuser
-```
-
-You can then proceed to run the builtin development server:
-```
-cd ~/dev/silverstrike/demo
-source env/bin/activate
-python manage runserver
-```
-
-You should now be able to access Silverstrike over http://localhost:8000
-
-## Production setup
-
-Currently Silverstrike isn't published on Pypi yet, so you should install it from git. I recommend cloning to `/srv/webapps/silverstrike`.
+You will need a django project in order to run SilverStrike. You can clone a sample application I recommend for production from [here](https://github.com/agstrike/production-project). This guide assumes you are cloning the project to `/srv/webapps/silverstrike`
 
 
 To actually use it in production I recommend using uwsgi and nginx.
-Below are two short config files for uwsgi and nginx that you can use to get your instance up and running
+Below are two short config files for uwsgi and nginx that you can use to get your instance up and running. They are also included in the project you cloned so you can just symlink them to where they should be.
 
 #### uwsgi.ini
 ```
 [uwsgi]
 
 chdir           = /srv/webapps/silverstrike
-module          = demo.wsgi
+module          = wsgi
 virtualenv      = /srv/webapps/silverstrike/env
 
 master          = true
@@ -84,37 +51,32 @@ server {
 		include     /etc/nginx/uwsgi_params;
 	}
 }
+
 ```
-You can use the demo application to run, but you should modify a couple of settings in `demo/settings.py` first.
+All configuration of SilverStrike happens in the `settings.py` file. 
+You should be able to use it without modification, and you really don't need to know about every setting that is listed there, but here are a couple that you probably want to should change.
 
 | Name | Description |
 |-------|--------------|
 | `SECRET_KEY` | Set it to a random string, this value is used internally by django and should be kept secret |
 | `DEBUG` | setting it to `True` will allow you to know what's wrong if you're having difficulties, but you should set it to `False` once your instance is up and running. You might expose secret information if you set it to `True` |
-| `ALLOWED_HOSTS` | Once you set `DEBUG` to `True` django will refuse to respond to requests that use a HOST header that's not included in this list. If you make Silverstrike available at 'https://silverstrike.example.com' include that value in the list |
-| `DATABASES` | By default sqlite is used, which is ok for development, for a production setup I recommend using postgresql or mariadb. Refer to the Django docs on how to configure the databse. The link is provided in the settings file |
-| `ACCOUNT_ADAPTER` | You will probably want to disable signup on your instance, since all users have access to all the data. You can do that by simply uncommenting the setting |
+| `ALLOWED_HOSTS` | Once you set `DEBUG` to `False` django will refuse to respond to requests that use a HOST header that's not included in this list. If you make Silverstrike available at 'https://silverstrike.example.com' include that value in the list |
+| `DATABASES` | By default sqlite is used, which is ok for development or small production setups, I recommend using  a real database like postgresql or mariadb. Refer to the Django docs on how to configure the database. The link is provided in the settings file |
+| `ACCOUNT_ADAPTER` | Since all users currently have access to all the data, signing up is disabled. If for some reason you want to enable signup comment the line of this setting. |
 ----------------------------
 
-The development server is capable of serving all assets (stylesheets, images, javascript, ...) but is relatively slow in doing so. That's why in production (`DEBUG = False`) django doesn't serve them. That's why you need to collect all static files and make them accessible to the web server. Here is the code to set everything up:
+The development server is capable of serving all assets (stylesheets, images, javascript, ...) but is relatively slow in doing so. That's why in production (`DEBUG = False`) django doesn't serve them. So you will need to collect all static files and make them accessible to the web server. Here is the code to set everything up:
 
 ```
 cd /srv/webapps/silverstrike
 python3 -m venv env
 source env/bin/activate
-pip install Django django-widget-tweaks python-dateutil django-allauth
+pip install silverstrike
 python demo/manage migrate
 python demo/manage.py collectstatic
 python demo/manage createsuperuser
 ```
 
-## Heroku deployment
-[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/agstrike/heroku-app/tree/production)
-
-You can use the button above to quickly create an instance with SilverStrike installed.
-
-### Default user account
-The instance automatically creates an admin account during deployment, if none is present.
-The admin account is created with the following details with the username `admin` and password `adminpass`.
-
-To change your password visit your instance and add `/admin` to the base url. This will get to you to the administration UI. Under `users` you should be able to change your username/password/email.
+The migrate command initializes the database and applies any outstanding migrations. After updating to a new version you should run the command in case any new migrations have been added.  
+The collectstatic command collects all assets so that they can be served by the webserver directly. They are placed in `/srv/webapps/silverstrike/public/static/`. This command should be run everytime you update to a new version, because assets can always change.
+The createsuperuser command can be used to create superusers with all permissions. After creating an initial superuser you can create more users using the builtin django admin.
