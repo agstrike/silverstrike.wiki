@@ -1,1 +1,1 @@
-All information is maintained on the website silverstrike.org
+All information is maintained on the website [silverstrike.org](silverstrike.org)
