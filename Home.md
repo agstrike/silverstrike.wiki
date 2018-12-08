@@ -1,3 +1,1 @@
-Welcome to the silverstrike wiki!
-
-[[Setup Instructions|Setup instructions]]
+All information is maintained on the website silverstrike.org
